@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skyline Weather | Ultra-Premium Forecast</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Remix Icons (Premium Icon Pack) -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Dynamic Weather Background Engine -->
+    <div id="weatherBg" class="weather-bg-engine">
+        <div class="glow-blob blob-1"></div>
+        <div class="glow-blob blob-2"></div>
+        <div class="glow-blob blob-3"></div>
+    </div>
+    
+    <!-- Dynamic Atmospheric Effects Overlay (Rain/Snow/Fog) -->
+    <div id="particleOverlay" class="particle-overlay"></div>
+
+    <div class="app-layout">
+        <!-- Sidebar Navigation & Location Directory -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <div class="brand">
+                    <i class="ri-pulse-fill brand-icon"></i>
+                    <span>Skyline</span>
+                </div>
+                
+                <div class="utility-controls">
+                    <!-- Unit Toggle (Celsius / Fahrenheit) -->
+                    <button id="unitToggle" class="unit-toggle-btn" title="Toggle °C / °F">
+                        <span class="active-unit">°C</span>
+                        <span class="inactive-unit">°F</span>
+                    </button>
+                    
+                    <!-- Pin Current Location Button -->
+                    <button id="pinLocation" class="pin-btn" title="Pin Current City">
+                        <i class="ri-bookmark-3-line"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Area -->
+            <div class="search-box-wrapper">
+                <div class="search-input-container">
+                    <i class="ri-search-2-line search-icon"></i>
+                    <input type="text" id="citySearchInput" placeholder="Search city or state..." autocomplete="off">
+                    <div id="searchLoader" class="search-spinner" style="display: none;"></div>
+                </div>
+                <!-- Search Suggestions Autocomplete -->
+                <div id="suggestionsBox" class="autocomplete-dropdown"></div>
+            </div>
+
+            <!-- Pinned Cities Directory -->
+            <div class="pinned-directory">
+                <h3 class="section-title"><i class="ri-pushpin-2-fill"></i> Pinned Locations</h3>
+                <div id="pinnedList" class="pinned-cities-list">
+                    <div class="pinned-empty">
+                        <i class="ri-map-pin-user-line empty-icon"></i>
+                        <p>No pinned locations yet.</p>
+                        <span>Search and click pin to add your hometown.</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <p>Keyless High-Speed Weather API</p>
+                <button id="locateMeBtn" class="locate-btn"><i class="ri-focus-3-line"></i> Use Current Location</button>
+            </div>
+        </aside>
+
+        <!-- Main Dynamic Weather Dashboard -->
+        <main class="main-dashboard">
+            
+            <!-- Hero weather display (Always updated based on chosen location) -->
+            <section class="hero-weather-display">
+                <div class="hero-header">
+                    <div class="location-metadata">
+                        <h1 id="cityName">Searching...</h1>
+                        <p id="localTime">Detecting your location...</p>
+                    </div>
+                    <div class="weather-alert-pill" id="weatherAlert" style="display: none;">
+                        <i class="ri-error-warning-fill"></i>
+                        <span id="alertMessage">High Wind Warning</span>
+                    </div>
+                </div>
+
+                <div class="hero-main-flex">
+                    <div class="temperature-block">
+                        <h2 id="mainTemp">--°</h2>
+                        <div class="hi-low-box">
+                            <span id="tempMax"><i class="ri-arrow-up-line"></i> --°</span>
+                            <span class="divider">/</span>
+                            <span id="tempMin"><i class="ri-arrow-down-line"></i> --°</span>
+                        </div>
+                    </div>
+
+                    <div class="condition-block">
+                        <div class="icon-glow-wrapper">
+                            <i id="weatherBigIcon" class="ri-sun-cloudy-line condition-huge-icon"></i>
+                        </div>
+                        <p id="conditionDesc">Please wait...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Hourly Horizontal Scroll (Next 24 Hours) -->
+            <section class="hourly-forecast-section card-glass">
+                <h3 class="card-title"><i class="ri-time-line"></i> Hourly Forecast</h3>
+                <div id="hourlyScroll" class="hourly-scroll-container">
+                    <!-- Hourly items will be inserted dynamically -->
+                </div>
+            </section>
+
+            <!-- Advanced Metrics Dashboard Grid -->
+            <section class="metrics-grid">
+                <!-- Card 1: Feels Like -->
+                <div class="metric-card card-glass">
+                    <div class="card-header">
+                        <span>Feels Like</span>
+                        <i class="ri-temp-hot-line"></i>
+                    </div>
+                    <h4 id="feelsLikeVal">--°</h4>
+                    <p class="card-status" id="feelsLikeDesc">Feels close to actual temp</p>
+                </div>
+
+                <!-- Card 2: Humidity -->
+                <div class="metric-card card-glass">
+                    <div class="card-header">
+                        <span>Humidity</span>
+                        <i class="ri-drop-line"></i>
+                    </div>
+                    <h4 id="humidityVal">--%</h4>
+                    <div class="visual-progress-track">
+                        <div class="progress-bar" id="humidityProgress" style="width: 0%"></div>
+                    </div>
+                    <p class="card-status" id="humidityDesc">Comfortable levels</p>
+                </div>
+
+                <!-- Card 3: Wind Gauge -->
+                <div class="metric-card card-glass">
+                    <div class="card-header">
+                        <span>Wind Gauge</span>
+                        <i class="ri-windy-line"></i>
+                    </div>
+                    <h4 id="windVal">-- <span class="unit">km/h</span></h4>
+                    <div class="wind-info-box">
+                        <span id="windDir"><i class="ri-compass-line"></i> --</span>
+                        <span class="divider">|</span>
+                        <span id="windGustVal">Gusts: -- km/h</span>
+                    </div>
+                </div>
+
+                <!-- Card 4: UV Index -->
+                <div class="metric-card card-glass">
+                    <div class="card-header">
+                        <span>UV Index</span>
+                        <i class="ri-sun-line"></i>
+                    </div>
+                    <h4 id="uvVal">--</h4>
+                    <div class="visual-slider-track uv-track">
+                        <div class="slider-dot" id="uvDot" style="left: 0%"></div>
+                    </div>
+                    <p class="card-status" id="uvDesc">No risk</p>
+                </div>
+
+                <!-- Card 5: Sun & Moon cycles -->
+                <div class="metric-card card-glass">
+                    <div class="card-header">
+                        <span>Sun Cycles</span>
+                        <i class="ri-sun-foggy-line"></i>
+                    </div>
+                    <div class="sun-cycle-times">
+                        <div class="time-item">
+                            <i class="ri-sunrise-line text-yellow"></i>
+                            <div>
+                                <span>Sunrise</span>
+                                <p id="sunriseVal">--:--</p>
+                            </div>
+                        </div>
+                        <div class="time-item">
+                            <i class="ri-sunset-line text-orange"></i>
+                            <div>
+                                <span>Sunset</span>
+                                <p id="sunsetVal">--:--</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 6: Air Quality & PM2.5 -->
+                <div class="metric-card card-glass">
+                    <div class="card-header">
+                        <span>Air Quality (AQI)</span>
+                        <i class="ri-shield-user-line"></i>
+                    </div>
+                    <h4 id="aqiVal">--</h4>
+                    <div class="visual-slider-track aqi-track">
+                        <div class="slider-dot" id="aqiDot" style="left: 0%"></div>
+                    </div>
+                    <p class="card-status" id="aqiDesc">Fetching PM levels...</p>
+                </div>
+            </section>
+
+            <!-- 7-Day Forecast Segment -->
+            <section class="weekly-forecast-section card-glass">
+                <h3 class="card-title"><i class="ri-calendar-todo-line"></i> 7-Day Forecast</h3>
+                <div id="weeklyForecastList" class="weekly-list-container">
+                    <!-- Dynamic daily weather bars loaded here -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Script Entrypoint -->
+    <script src="script.js"></script>
+</body>
+</html>
